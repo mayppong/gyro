@@ -10,7 +10,8 @@ defmodule Gyro.Mixfile do
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
       aliases: aliases(),
-      deps: deps()
+      deps: deps(),
+      listeners: [Phoenix.CodeReloader]
     ]
   end
 
@@ -34,16 +35,16 @@ defmodule Gyro.Mixfile do
   defp deps do
     [
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:phoenix, "~> 1.7"},
-      {:phoenix_pubsub, "~> 2.1"},
-      {:phoenix_html, "~> 3.3"},
-      {:phoenix_live_reload, "~> 1.4", only: :dev},
-      {:phoenix_live_view, "~> 0.20"},
-      {:gettext, "~> 0.24"},
+      {:phoenix, "~> 1.8"},
+      {:phoenix_pubsub, "~> 2.4"},
+      {:phoenix_html, "~> 4.4"},
+      {:phoenix_live_reload, "~> 1.7", only: :dev},
+      {:phoenix_live_view, "~> 1.2"},
+      {:gettext, "~> 1.1"},
       {:heroicons, "~> 0.5"},
       {:jason, "~> 1.4"},
-      {:plug_cowboy, "~> 2.0"},
-      {:libcluster, "~> 3.3", only: :prod},
+      {:plug_cowboy, "~> 2.9"},
+      {:libcluster, "~> 3.6", only: :prod},
       {:distillery, "~> 2.1", runtime: false}
     ]
   end

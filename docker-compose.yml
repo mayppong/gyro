@@ -22,7 +22,7 @@ services:
 
   credo:
     <<: *gyro
-    command: "mix credo"
+    command: "mix credo --strict"
 
   build:
     <<: *gyro

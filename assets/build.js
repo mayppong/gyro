@@ -1,5 +1,5 @@
 const esbuild = require('esbuild')
-const vuePlugin = require("esbuild-vue")
+const vuePlugin = require("esbuild-plugin-vue3")
 
 const args = process.argv.slice(2)
 const watch = args.includes('--watch')
@@ -7,6 +7,9 @@ const deploy = args.includes('--deploy')
 
 const loader = {
   // Add loaders for images/fonts/etc, e.g. { '.svg': 'file' }
+  ".css": "css",
+  ".ttf": "file",
+  ".png": "file"
 }
 
 const plugins = [
@@ -16,19 +19,20 @@ const plugins = [
 let opts = {
   entryPoints: ['js/app.js'],
   bundle: true,
-  target: 'es2017',
+//  target: 'es2017',
   outdir: '../priv/static/assets',
+//  external: ["*.css", "fonts/*", "images/*"],
+  alias: {
+    vue: 'vue/dist/vue.esm-bundler.js',
+  },
+  define: {
+    __VUE_OPTIONS_API__: 'true',
+    __VUE_PROD_DEVTOOLS__: 'false',
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+  },
   logLevel: 'info',
   loader,
   plugins
-}
-
-if (watch) {
-  opts = {
-    ...opts,
-    watch,
-    sourcemap: 'inline'
-  }
 }
 
 if (deploy) {
@@ -38,14 +42,21 @@ if (deploy) {
   }
 }
 
-const promise = esbuild.build(opts)
+const promise = esbuild.context(opts)
 
 if (watch) {
-  promise.then(_result => {
-    process.stdin.on('close', () => {
-      process.exit(0)
+  opts = {
+    ...opts,
+    sourcemap: "inline",
+  };
+  esbuild
+    .context(opts)
+    .then((ctx) => {
+      ctx.watch();
     })
-
-    process.stdin.resume()
-  })
+    .catch((_error) => {
+      process.exit(1);
+    });
+} else {
+  esbuild.build(opts);
 }

@@ -1,12 +1,14 @@
+/*
 @import "tailwindcss/base";
 @import "tailwindcss/components";
 @import "tailwindcss/utilities";
+*/
 
 @import "./reset.css";
 
 @font-face {
 	font-family: 'emulogic';
-	src: url('/fonts/emulogic.ttf') format('truetype');
+	src: url('../static/fonts/emulogic.ttf') format('truetype');
 	font-style: normal;
 	font-weight: normal;
 }
@@ -17,7 +19,7 @@
 	-ms-transform: translateX(-50%) translateY(-50%);
 	-o-transform: translateX(-50%) translateY(-50%);
 	-webkit-transform: translateX(-50%) translateY(-50%);
-	background-image: url("/images/gyro-1080p.png");
+	background-image: url("../static/images/gyro-1080p.png");
 	background-position: 50% 50%;
 	background-repeat:  no-repeat;
 	background-size: cover;
