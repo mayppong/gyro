@@ -25,13 +25,14 @@ defmodule GyroWeb do
       # Import common connection and controller functions to use in pipelines
       import Plug.Conn
       import Phoenix.Controller
-      # import Phoenix.LiveView.Router
+      import Phoenix.LiveView.Router
     end
   end
 
   def channel do
     quote do
       use Phoenix.Channel
+      import GyroWeb.Gettext
     end
   end
 
@@ -90,6 +91,7 @@ defmodule GyroWeb do
 
       # Shortcut for generating JS commands
       alias Phoenix.LiveView.JS
+      alias GyroWeb.Layouts
 
       # Routes generation with the ~p sigil
       unquote(verified_routes())

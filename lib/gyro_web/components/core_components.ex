@@ -168,6 +168,40 @@ defmodule GyroWeb.CoreComponents do
   end
 
   @doc """
+  Shows the flash group with standard titles and content.
+
+  ## Examples
+
+      <.flash_group flash={@flash} />
+  """
+  attr :flash, :map, required: true, doc: "the map of flash messages"
+
+  attr :id, :string,
+    default: "flash-group",
+    doc: "the optional id of flash container"
+
+  def flash_group(assigns) do
+    ~H"""
+    <div id={@id}>
+      <.flash kind={:info} title={gettext("Success!")} flash={@flash} />
+      <.flash kind={:error} title={gettext("Error!")} flash={@flash} />
+      <.flash
+        id="client-error"
+        kind={:error}
+        title={gettext("We can't find the internet")}
+        close={false}
+        phx-disconnected={show("#disconnected")}
+        phx-connected={hide("#disconnected")}
+        autoshow={false}
+      >
+        {gettext("Attempting to reconnect")}
+        <Heroicons.arrow_path class="ml-1 w-3 h-3 inline animate-spin" />
+      </.flash>
+    </div>
+    """
+  end
+
+  @doc """
   Renders a simple form.
 
   ## Examples

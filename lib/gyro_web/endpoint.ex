@@ -8,10 +8,11 @@ defmodule GyroWeb.Endpoint do
     store: :cookie,
     key: "_gyro_key",
     signing_salt: "Uv4ca5Cv",
-    same_site: "Lax"
+    encryption_salt: "jIOxYIG2l"
   ]
 
-  socket "/socket", GyroWeb.UserSocket, websocket: true
+  socket "/socket", GyroWeb.UserSocket,
+    websocket: true
   # longpoll: true
 
   # Serve at "/" the static files from "priv/static" directory.
@@ -21,7 +22,7 @@ defmodule GyroWeb.Endpoint do
   plug Plug.Static,
     at: "/",
     from: :gyro,
-    gzip: false,
+    gzip: not code_reloading?,
     only: GyroWeb.static_paths()
 
   # Code reloading can be explicitly enabled under the
