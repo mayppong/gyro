@@ -2,19 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
     <meta name="description" content="" />
     <meta name="author" content="" />
 
-    <title>Shawarmaspin</title>
-    <link rel="stylesheet" href={~p"/assets/app.css"} />
+    <.live_title default="Shawarma Spin" suffix=" · Shawarma Spin">
+      {assigns[:page_title]}
+    </.live_title>
+
+    <link rel="manifest" href={url(~p"/assets/manifest.json")} />
+    <link phx-track-static rel="stylesheet" href={url(~p"/assets/app.css")} />
+    <script defer phx-track-static type="text/javascript" src={url(~p"/assets/app.js")}></script>
   </head>
 
   <body>
     {@inner_content}
   </body>
-
-  <script type="text/javascript" src={~p"/assets/app.js"}>
-  </script>
 </html>

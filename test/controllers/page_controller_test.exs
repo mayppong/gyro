@@ -3,6 +3,6 @@ defmodule GyroWeb.PageControllerTest do
 
   test "GET /", %{conn: conn} do
     conn = get(conn, ~p"/")
-    assert html_response(conn, 200) =~ "id=\"shwarmaspin\""
+    assert html_response(conn, 200) =~ "id=\"shawarmaspin\""
   end
 end

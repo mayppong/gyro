@@ -8,8 +8,12 @@ defmodule GyroWeb.Endpoint do
     store: :cookie,
     key: "_gyro_key",
     signing_salt: "Uv4ca5Cv",
-    encryption_salt: "jIOxYIG2l"
+    same_site: "Lax"
   ]
+
+  socket "/live", Phoenix.LiveView.Socket,
+    websocket: [connect_info: [session: @session_options]],
+    longpoll: [connect_info: [session: @session_options]]
 
   socket "/socket", GyroWeb.UserSocket,
     websocket: true
