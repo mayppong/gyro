@@ -47,7 +47,7 @@ defmodule Gyro.Arena.Spinnable do
     Process.alive?(pid)
   end
 
-  def exists?(name = {:global, _}), do: GenServer.whereis(name) |> exists?
+  def exists?({:global, _} = name), do: GenServer.whereis(name) |> exists?
 
   @doc """
   Inspect the current state of the specified pid. If the process is not

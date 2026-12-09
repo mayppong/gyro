@@ -40,7 +40,7 @@ defmodule GyroWeb.ArenaChannel do
 
   # Event handler for the infinite spinning loop. Currently it calls Spinner
   # GenServer to get the state of the spinner to report back to client
-  def handle_info(:spin, socket = %Socket{assigns: %{spinner_pid: spinner_pid}}) do
+  def handle_info(:spin, %Socket{assigns: %{spinner_pid: spinner_pid}} = socket) do
     spinner = Spinner.introspect(spinner_pid)
     socket = assign(socket, :spinner, spinner)
 
@@ -58,7 +58,7 @@ defmodule GyroWeb.ArenaChannel do
   end
 
   # Event handler for spinners to send public message to every one in the room.
-  def handle_in("shout", %{"message" => message}, socket = %Socket{assigns: %{spinner: spinner}}) do
+  def handle_in("shout", %{"message" => message}, %Socket{assigns: %{spinner: spinner}} = socket) do
     payload = %{
       "message" => message,
       "from" => spinner.name,
@@ -73,8 +73,8 @@ defmodule GyroWeb.ArenaChannel do
   # responding with the name that the spinner gave as confirmation.
   def handle_in(
         "intro",
-        payload = %{"name" => name},
-        socket = %Socket{assigns: %{spinner_pid: spinner_pid, spinner: spinner}}
+        %{"name" => name} = payload,
+        %Socket{assigns: %{spinner_pid: spinner_pid, spinner: spinner}} = socket
       ) do
     name =
       name

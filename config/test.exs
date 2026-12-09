@@ -7,7 +7,7 @@ config :gyro, Gyro.Endpoint,
   server: false
 
 # Print only warnings and errors during test
-config :logger, level: :warn
+config :logger, level: :warning
 
 config :ex_unit,
   assert_receive_timeout: 300
