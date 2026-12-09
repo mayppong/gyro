@@ -5,7 +5,7 @@ defmodule Gyro.Mixfile do
     [
       app: :gyro,
       version: "0.2.0",
-      elixir: "~> 1.15",
+      elixir: "~> 1.18",
       elixirc_paths: elixirc_paths(Mix.env()),
       build_embedded: Mix.env() == :prod,
       start_permanent: Mix.env() == :prod,
