@@ -23,7 +23,7 @@ defmodule GyroWeb.SquadChannel do
   def join(
         "arenas:squads:" <> name,
         payload,
-        socket = %Socket{assigns: %{spinner_pid: spinner_pid}}
+        %Socket{assigns: %{spinner_pid: spinner_pid}} = socket
       ) do
     if authorized?(payload) do
       {:ok, squad_pid} =
@@ -55,7 +55,7 @@ defmodule GyroWeb.SquadChannel do
   Event handler for the infinite spinning loop. Currently it calls Squad
   GenServer to get the state of the squad to report back to client
   """
-  def handle_info(:spin, socket = %Socket{assigns: %{squad_pid: squad_pid}}) do
+  def handle_info(:spin, %Socket{assigns: %{squad_pid: squad_pid}} = socket) do
     squad = Squad.introspect(squad_pid)
     arena = Arena.introspect(:squads)
 
@@ -77,7 +77,7 @@ defmodule GyroWeb.SquadChannel do
   def handle_in(
         "shout",
         %{"message" => message},
-        socket = %Socket{assigns: %{spinner_pid: spinner_pid}}
+        %Socket{assigns: %{spinner_pid: spinner_pid}} = socket
       ) do
     spinner = Spinner.introspect(spinner_pid)
 

@@ -85,7 +85,7 @@ defmodule Gyro.Spinner do
   # Calculate score by converting spin per minute to seconds and convert spin
   # interval from miliseconds to seconds, then combine them together.
   @spec update_score(__MODULE__.t()) :: __MODULE__.t()
-  defp update_score(state = %{score: score, spm: spm}) do
+  defp update_score(%{score: score, spm: spm} = state) do
     score = score + spm * (@timer / 1000) / 60
     Map.put(state, :score, score)
   end

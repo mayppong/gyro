@@ -136,7 +136,7 @@ defmodule Gyro.Squad do
   For now, we just need to tell it to start spinning.
   """
   @spec init(Map.t()) :: {:ok, __MODULE__.t()}
-  def init(state = %{name: name}) do
+  def init(%{name: name} = state) do
     state = Map.put(state, :id, {:global, name})
     send(self(), :spin)
     {:ok, state}
@@ -147,7 +147,7 @@ defmodule Gyro.Squad do
   The new spinnable is stored in the member list as a map.
   """
   @spec handle_cast({:enlist, pid()}, __MODULE__.t()) :: {:noreply, __MODULE__.t()}
-  def handle_cast({:enlist, spinnable_pid}, state = %__MODULE__{members: members}) do
+  def handle_cast({:enlist, spinnable_pid}, %__MODULE__{members: members} = state) do
     Process.monitor(spinnable_pid)
     members = Map.put(members, spinnable_pid, spinnable_pid)
     state = Map.put(state, :members, members)
@@ -162,7 +162,7 @@ defmodule Gyro.Squad do
   listing map by key right now.
   """
   @spec handle_cast({:delist, pid()}, __MODULE__.t()) :: {:noreply, __MODULE__.t()}
-  def handle_cast({:delist, quitter_pid}, state = %__MODULE__{members: members}) do
+  def handle_cast({:delist, quitter_pid}, %__MODULE__{members: members} = state) do
     members = Map.delete(members, quitter_pid)
     state = Map.put(state, :members, members)
 
@@ -184,7 +184,7 @@ defmodule Gyro.Squad do
   # asynchronously. Once we have all members data, we can continue on with the
   # calculations.
   @spec handle_info(:spin, __MODULE__.t()) :: {:noreply, __MODULE__.t()}
-  def handle_info(:spin, state = %__MODULE__{members: pids, scoreboard: scoreboard}) do
+  def handle_info(:spin, %__MODULE__{members: pids, scoreboard: scoreboard} = state) do
     members =
       pids
       |> inspect_members

@@ -112,7 +112,7 @@ defmodule Gyro.Arena do
   #
   # Returns a tuple of `:noreply`, and the new state to continue the process
   # with for the next handler.
-  def handle_cast({:enlist, spinner_pid}, state = %{members: members, size: size}) do
+  def handle_cast({:enlist, spinner_pid}, %{members: members, size: size} = state) do
     Process.monitor(spinner_pid)
     state = %{state | members: Map.put(members, spinner_pid, spinner_pid), size: size + 1}
     {:noreply, state}
@@ -122,7 +122,7 @@ defmodule Gyro.Arena do
   #
   # Returns a tuple of `:noreply` and the new state to continue the process
   # with for the next handler.
-  def handle_cast({:delist, spinner_pid}, state = %{members: members, size: size}) do
+  def handle_cast({:delist, spinner_pid}, %{members: members, size: size} = state) do
     state = %{state | members: Map.delete(members, spinner_pid), size: size - 1}
     {:noreply, state}
   end
@@ -143,7 +143,7 @@ defmodule Gyro.Arena do
   #
   # Returns a tuple of `:noreply` and the new state to continue the process
   # with for the next handler.
-  def handle_info(:spin, state = %{members: pids, scoreboard: scoreboard}) do
+  def handle_info(:spin, %{members: pids, scoreboard: scoreboard} = state) do
     members =
       pids
       |> inspect_members
