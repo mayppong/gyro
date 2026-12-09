@@ -1,5 +1,6 @@
-const esbuild = require('esbuild')
-const vuePlugin = require("esbuild-plugin-vue3")
+import esbuild from "esbuild"
+import vuePlugin from "esbuild-plugin-vue3"
+import tailwindPlugin from "esbuild-plugin-tailwindcss"
 
 const args = process.argv.slice(2)
 const watch = args.includes('--watch')
@@ -13,22 +14,16 @@ const loader = {
 }
 
 const plugins = [
-  vuePlugin()
+  vuePlugin(),
+  tailwindPlugin()
 ]
 
 let opts = {
   entryPoints: ['js/app.js'],
   bundle: true,
-//  target: 'es2017',
   outdir: '../priv/static/assets',
-//  external: ["*.css", "fonts/*", "images/*"],
   alias: {
     vue: 'vue/dist/vue.esm-bundler.js',
-  },
-  define: {
-    __VUE_OPTIONS_API__: 'true',
-    __VUE_PROD_DEVTOOLS__: 'false',
-    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
   },
   logLevel: 'info',
   loader,

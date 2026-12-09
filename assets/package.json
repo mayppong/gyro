@@ -1,12 +1,16 @@
 {
+  "type": "module",
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "esbuild-plugin-vue3": "^0.5.1"
+    "esbuild-plugin-vue3": "^0.5.1",
+    "esbuild-plugin-tailwindcss": "^2.2.0",
+    "tailwindcss": "4.3.5"
   },
   "dependencies": {
     "phoenix": "file:../deps/phoenix",
     "phoenix_html": "file:../deps/phoenix_html",
     "phoenix_live_view": "file:../deps/phoenix_live_view",
+    "topbar": "^3.0.0",
     "vue": "^3.5.46"
   }
 }

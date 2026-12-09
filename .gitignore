@@ -1,7 +1,7 @@
 /_build
 /assets/node_modules
 /deps
-/priv/static
+/priv/static/assets
 
 erl_crash.dump
 *.ez

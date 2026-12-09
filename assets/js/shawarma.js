@@ -1,0 +1,150 @@
+import socket from "./socket"
+
+import * as Vue from "vue"
+
+import * as Components from "./components"
+
+const ShawarmaSpin = Vue.createApp({
+  data: function() {
+    return {
+      socket: socket,
+      arenaChannel: null,
+      squadChannel: null,
+      store: {
+        arena: {},
+        spinner: {},
+        squad: {}
+      }
+    };
+  },
+  computed: {
+    arena: function() {
+      return this.store.arena
+    },
+    spinner: function() {
+      return this.store.spinner
+    },
+    squad: function() {
+      return this.store.squad
+    }
+  },
+  created: function() {
+    this.init()
+  },
+  methods: {
+    init() {
+      var self = this
+      this.arenaChannel = this.socket.channel('arenas:lobby', {})
+
+      this.arenaChannel.join()
+        .receive('ok', resp => { console.log('Joined successfully', resp) })
+        .receive('error', resp => { console.log('Unable to join', resp) })
+
+      this.arenaChannel.on('introspect', (resp) => {
+        self.store.spinner = resp.spinner
+        self.store.arena = resp.arena
+      });
+      this.arenaChannel.on('shout', (resp) => {
+        console.log(resp);
+      });
+    },
+    intro(newName) {
+      if (newName != '') {
+        var self = this
+        this.arenaChannel
+          .push('intro', { name: newName })
+          .receive('ok', resp => {
+            self.store.spinner.name = resp.name
+          })
+          .receive('error', resp => { console.log('Unable to set name', resp) })
+      }
+    },
+    join(squadName) {
+      this.leave()
+
+      if (squadName) {
+        var self = this
+        this.squadChannel = this.socket.channel('arenas:squads:' + squadName)
+        this.squadChannel.join()
+          .receive('ok', resp => {
+            self.squadChannel.on('introspect', resp => {
+              self.store.squad = resp.squad
+            })
+          })
+          .receive('error', resp => {
+            self.squadChannel = null
+          })
+      }
+    },
+    leave(_event) {
+      if (this.squadChannel) {
+        this.squadChannel.leave()
+        this.squadChannel = null
+        this.store.squad = {}
+      }
+    }
+  },
+  template: `
+    <div class="col left v-fill dark-bg" v-if="store.spinner.name">
+      <div class="col-header">
+        Arena:
+        <identity :name="store.spinner.name" :squad="store.squad.name"></identity>
+      </div>
+      <scoreboard :scoreboard="store.arena.scoreboard"></scoreboard>
+
+      <div class="col-header">Arena Chat</div>
+      <chat-room :channel="arenaChannel"></chat-room>
+    </div>
+    <div class="col left v-fill dark-bg" v-else>
+      <div class="col-header">
+        Choose a name
+      </div>
+      <name-form @update-name="intro"></name-form>
+    </div>
+
+    <div class="col middle">
+      <div class="score-box dark-bg">
+        <div class="own-score">
+          YOU:
+          <spinner :score="store.spinner.score" :spm="spinner.spm"></spinner>
+        </div>
+        <div class="squad-score" v-if="store.squad.name">
+          <identity :squad="store.squad.name"></identity>:
+          <spinner :score="store.squad.score" :spm="store.squad.spm"></spinner>
+        </div>
+      </div>
+      <div class="social dark-bg">
+        <a href="" class="social-button">[FB]</a>
+        <a href="" class="social-button">[TW]</a>
+        <a href="" class="social-button">[RD]</a>
+        <a href="" class="social-button">[LI]</a>
+      </div>
+    </div>
+
+    <div class="col right v-fill dark-bg" v-if="squad.name">
+      <div class="col-header">
+        Squad:
+        <identity :squad="store.squad.name"></identity>
+      </div>
+      <button type="button" class="abandon" @click="leave">Abandon</button>
+
+      <div class="col-header">Squad Chat</div>
+      <chat-room :channel="squadChannel"></chat-room>
+    </div>
+    <div class="col right v-fill dark-bg" v-else>
+      <div class="col-header">
+        Choose a Squad
+      </div>
+      <name-form @update-name="join"></name-form>
+    </div>
+  `
+});
+
+ShawarmaSpin.component('spinner', Components.spinner);
+ShawarmaSpin.component('name-form', Components.nameForm);
+ShawarmaSpin.component('identity', Components.identity);
+ShawarmaSpin.component('message', Components.message);
+ShawarmaSpin.component('chat-room', Components.chatRoom);
+ShawarmaSpin.component('scoreboard', Components.scoreboard);
+
+export default ShawarmaSpin;

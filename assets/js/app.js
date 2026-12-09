@@ -1,170 +1,86 @@
+// If you want to use Phoenix channels, run `mix help phx.gen.channel`
+// to get started and then uncomment the line below.
+// import "./user_socket.js"
 
-// We need to import the CSS so that webpack will load it.
-// The MiniCssExtractPlugin is used to separate it out into
-// its own CSS file.
-import "../css/app.css"
+// You can include dependencies in two ways.
+//
+// The simplest option is to put them in assets/vendor and
+// import them using relative paths:
+//
+//     import "../vendor/some-package.js"
+//
+// Alternatively, you can `npm install some-package --prefix assets` and import
+// them using a path starting with the package name:
+//
+//     import "some-package"
+//
+// If you have dependencies that try to import CSS, esbuild will generate a separate `app.css` file.
+// To load it, simply add a second `<link>` to your `root.html.heex` file.
 
-// webpack automatically bundles all modules in your
-// entry points. Those entry points can be configured
-// in "webpack.config.js".
-//
-// Import deps with the dep name or local files with a relative path, for example:
-//
-//     import {Socket} from "phoenix"
-//     import socket from "./socket"
-//
+// Include phoenix_html to handle method=PUT/DELETE in forms and buttons.
 import "phoenix_html"
-import * as Vue from "vue"
+// Establish Phoenix Socket and LiveView configuration.
+import {Socket} from "phoenix"
+import {LiveSocket} from "phoenix_live_view"
+// import {hooks as colocatedHooks} from "phoenix-colocated/demo_elixir_phoenix"
+import topbar from "topbar"
 
-// Import local files
+const csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
+const liveSocket = new LiveSocket("/live", Socket, {
+  longPollFallbackMs: 2500,
+  params: {_csrf_token: csrfToken}
+})
+
+// Show progress bar on live navigation and form submits
+topbar.config({barColors: {0: "#29d"}, shadowColor: "rgba(0, 0, 0, .3)"})
+window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
+window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
+
+// connect if there are any LiveViews on the page
+liveSocket.connect()
+
+// expose liveSocket on window for web console debug logs and latency simulation:
+// >> liveSocket.enableDebug()
+// >> liveSocket.enableLatencySim(1000)  // enabled for duration of browser session
+// >> liveSocket.disableLatencySim()
+window.liveSocket = liveSocket
+
+// The lines below enable quality of life phoenix_live_reload
+// development features:
 //
-// Local files can be imported directly using relative
-// paths "./socket" or full ones "web/static/js/socket".
+//     1. stream server logs to the browser console
+//     2. click on elements to jump to their definitions in your code editor
+//
+if (process.env.NODE_ENV === "development") {
+  window.addEventListener("phx:live_reload:attached", ({detail: reloader}) => {
+    // Enable server log streaming to client.
+    // Disable with reloader.disableServerLogs()
+    reloader.enableServerLogs()
 
-import socket from "./socket"
-import * as Components from "./components"
-
-const ShwarmaSpin = Vue.createApp({
-  data: function() {
-    return {
-      socket: socket,
-      arenaChannel: null,
-      squadChannel: null,
-      store: {
-        arena: {},
-        spinner: {},
-        squad: {}
+    // Open configured PLUG_EDITOR at file:line of the clicked element's HEEx component
+    //
+    //   * click with "c" key pressed to open at caller location
+    //   * click with "d" key pressed to open at function component definition location
+    let keyDown
+    window.addEventListener("keydown", e => keyDown = e.key)
+    window.addEventListener("keyup", e => keyDown = null)
+    window.addEventListener("click", e => {
+      if(keyDown === "c"){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        reloader.openEditorAtCaller(e.target)
+      } else if(keyDown === "d"){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        reloader.openEditorAtDef(e.target)
       }
-    };
-  },
-  computed: {
-    arena: function() {
-      return this.store.arena
-    },
-    spinner: function() {
-      return this.store.spinner
-    },
-    squad: function() {
-      return this.store.squad
-    }
-  },
-  created: function() {
-    this.init()
-  },
-  methods: {
-    init() {
-      var self = this
-      this.arenaChannel = this.socket.channel('arenas:lobby', {})
+    }, true)
 
-      this.arenaChannel.join()
-        .receive('ok', resp => { console.log('Joined successfully', resp) })
-        .receive('error', resp => { console.log('Unable to join', resp) })
+    window.liveReloader = reloader
+  })
+}
 
-      this.arenaChannel.on('introspect', (resp) => {
-        self.store.spinner = resp.spinner
-        self.store.arena = resp.arena
-      });
-      this.arenaChannel.on('shout', (resp) => {
-        console.log(resp);
-      });
-    },
-    intro(newName) {
-      if (newName != '') {
-        var self = this
-        this.arenaChannel
-          .push('intro', { name: newName })
-          .receive('ok', resp => {
-            self.store.spinner.name = resp.name
-          })
-          .receive('error', resp => { console.log('Unable to set name', resp) })
-      }
-    },
-    join(squadName) {
-      this.leave()
+import "../css/app.css"
+import ShawarmaSpin from "./shawarma"
 
-      if (squadName) {
-        var self = this
-        this.squadChannel = this.socket.channel('arenas:squads:' + squadName)
-        this.squadChannel.join()
-          .receive('ok', resp => {
-            self.squadChannel.on('introspect', resp => {
-              self.store.squad = resp.squad
-            })
-          })
-          .receive('error', resp => {
-            self.squadChannel = null
-          })
-      }
-    },
-    leave(_event) {
-      if (this.squadChannel) {
-        this.squadChannel.leave()
-        this.squadChannel = null
-        this.store.squad = {}
-      }
-    }
-  },
-  template: `
-    <div class="col left v-fill dark-bg" v-if="store.spinner.name">
-      <div class="col-header">
-        Arena:
-        <identity :name="store.spinner.name" :squad="store.squad.name"></identity>
-      </div>
-      <scoreboard :scoreboard="store.arena.scoreboard"></scoreboard>
-
-      <div class="col-header">Arena Chat</div>
-      <chat-room :channel="arenaChannel"></chat-room>
-    </div>
-    <div class="col left v-fill dark-bg" v-else>
-      <div class="col-header">
-        Choose a name
-      </div>
-      <name-form @update-name="intro"></name-form>
-    </div>
-
-    <div class="col middle">
-      <div class="score-box dark-bg">
-        <div class="own-score">
-          YOU:
-          <spinner :score="store.spinner.score" :spm="spinner.spm"></spinner>
-        </div>
-        <div class="squad-score" v-if="store.squad.name">
-          <identity :squad="store.squad.name"></identity>:
-          <spinner :score="store.squad.score" :spm="store.squad.spm"></spinner>
-        </div>
-      </div>
-      <div class="social dark-bg">
-        <a href="" class="social-button">[FB]</a>
-        <a href="" class="social-button">[TW]</a>
-        <a href="" class="social-button">[RD]</a>
-        <a href="" class="social-button">[LI]</a>
-      </div>
-    </div>
-
-    <div class="col right v-fill dark-bg" v-if="squad.name">
-      <div class="col-header">
-        Squad:
-        <identity :squad="store.squad.name"></identity>
-      </div>
-      <button type="button" class="abandon" @click="leave">Abandon</button>
-
-      <div class="col-header">Squad Chat</div>
-      <chat-room :channel="squadChannel"></chat-room>
-    </div>
-    <div class="col right v-fill dark-bg" v-else>
-      <div class="col-header">
-        Choose a Squad
-      </div>
-      <name-form @update-name="join"></name-form>
-    </div>
-  `
-});
-
-ShwarmaSpin.component('spinner', Components.spinner);
-ShwarmaSpin.component('name-form', Components.nameForm);
-ShwarmaSpin.component('identity', Components.identity);
-ShwarmaSpin.component('message', Components.message);
-ShwarmaSpin.component('chat-room', Components.chatRoom);
-ShwarmaSpin.component('scoreboard', Components.scoreboard);
-
-ShwarmaSpin.mount('#shwarmaspin');
+ShawarmaSpin.mount('#shawarmaspin');
