@@ -1,0 +1,9 @@
+{
+    "name": "Gyro",
+    "short_name": "Gyro",
+    "description": "Gyro app",
+    "display": "standalone",
+    "icons": [],
+    "theme_color": "#ffffff",
+    "background_color": "#ffffff"
+}

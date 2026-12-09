@@ -16,7 +16,7 @@ defmodule GyroWeb do
   below. Instead, define additional modules and import
   those modules here.
   """
-  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
+  def static_paths, do: ~w(assets fonts images favicon.ico robots.txt manifest.json)
 
   def router do
     quote do
@@ -43,8 +43,9 @@ defmodule GyroWeb do
         formats: [:html, :json],
         layouts: [html: GyroWeb.Layouts]
 
+      use Gettext, backend: GyroWeb.Gettext
+
       import Plug.Conn
-      import GyroWeb.Gettext
 
       unquote(verified_routes())
     end
@@ -52,8 +53,7 @@ defmodule GyroWeb do
 
   def live_view do
     quote do
-      use Phoenix.LiveView,
-        layout: {GyroWeb.Layouts, :app}
+      use Phoenix.LiveView
 
       unquote(html_helpers())
     end
@@ -82,14 +82,15 @@ defmodule GyroWeb do
 
   defp html_helpers do
     quote do
+      # Translation
+      use Gettext, backend: GyroWeb.Gettext
+
       # HTML escaping functionality
       import Phoenix.HTML
-
-      # Core UI components and translation
+      # Core UI components
       import GyroWeb.CoreComponents
-      import GyroWeb.Gettext
 
-      # Shortcut for generating JS commands
+      # Common modules used in templates
       alias Phoenix.LiveView.JS
       alias GyroWeb.Layouts
 
