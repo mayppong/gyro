@@ -1,8 +1,13 @@
-import socket from "./socket"
-
 import * as Vue from "vue"
 
-import * as Components from "./components"
+import socket from "./socket"
+
+import spinner from './components/spinner'
+import nameForm from './components/nameForm'
+import identity from './components/identity'
+import message from './components/message'
+import chatRoom from './components/chatRoom'
+import scoreboard from './components/scoreboard'
 
 const ShawarmaSpin = Vue.createApp({
   data: function() {
@@ -140,11 +145,11 @@ const ShawarmaSpin = Vue.createApp({
   `
 });
 
-ShawarmaSpin.component('spinner', Components.spinner);
-ShawarmaSpin.component('name-form', Components.nameForm);
-ShawarmaSpin.component('identity', Components.identity);
-ShawarmaSpin.component('message', Components.message);
-ShawarmaSpin.component('chat-room', Components.chatRoom);
-ShawarmaSpin.component('scoreboard', Components.scoreboard);
+ShawarmaSpin.component('spinner', spinner);
+ShawarmaSpin.component('name-form', nameForm);
+ShawarmaSpin.component('identity', identity);
+ShawarmaSpin.component('message', message);
+ShawarmaSpin.component('chat-room', chatRoom);
+ShawarmaSpin.component('scoreboard', scoreboard);
 
 export default ShawarmaSpin;
