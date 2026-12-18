@@ -45,7 +45,10 @@ defmodule Gyro.Mixfile do
       {:jason, "~> 1.4"},
       {:plug_cowboy, "~> 2.9"},
       {:libcluster, "~> 3.6", only: :prod},
-      {:distillery, "~> 2.1", runtime: false}
+      {:distillery, "~> 2.1", runtime: false},
+      {:phoenix_live_dashboard, "~> 0.9"},
+      {:telemetry_metrics, "~> 1.2"},
+      {:telemetry_poller, "~> 1.3"},
     ]
   end
 

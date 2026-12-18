@@ -14,7 +14,8 @@ config :gyro, GyroWeb.Endpoint,
     formats: [html: GyroWeb.ErrorHTML, json: GyroWeb.ErrorJSON],
     layout: false
   ],
-  pubsub_server: Gyro.PubSub
+  pubsub_server: Gyro.PubSub,
+  live_view: [signing_salt: "GPAIaYTnvmvBauqC"]
 
 # Configures Elixir's Logger
 config :logger, :console,
